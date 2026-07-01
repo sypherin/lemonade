@@ -1,6 +1,7 @@
 #include "lemon/backends/llamacpp/llamacpp_server.h"
 #include "lemon/backends/llamacpp/llamacpp.h"
 #include "lemon/backends/llamacpp/llamacpp_gguf.h"
+#include "lemon/backends/llamacpp/llamacpp_vulkan_env.h"
 #include "lemon/backends/backend_registry.h"
 #include "lemon/backends/backend_ops.h"
 #include "lemon/backends/backend_utils.h"
@@ -499,6 +500,13 @@ void LlamaCppServer::load(const std::string& model_name,
         LOG(DEBUG, "LlamaCpp") << "Prepending CUDA exe dir to PATH: " << path_to_utf8(exe_dir) << std::endl;
     }
 #endif
+
+    if (llamacpp::should_prefer_vulkan_host_memory(
+            llamacpp_backend, SystemInfo::get_has_igpu(),
+            std::getenv("GGML_VK_PREFER_HOST_MEMORY"))) {
+        env_vars.push_back({"GGML_VK_PREFER_HOST_MEMORY", "1"});
+        LOG(DEBUG, "LlamaCpp") << "Setting GGML_VK_PREFER_HOST_MEMORY=1 for Vulkan on AMD iGPU" << std::endl;
+    }
 
     if (is_llamacpp_cuda_backend(llamacpp_backend)) {
         const char* existing_llama_device = std::getenv("LLAMA_ARG_DEVICE");

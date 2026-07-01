@@ -2048,6 +2048,15 @@ if(EXISTS "${_TELEMETRY_HELPERS_TEST_SRC}")
     add_test(NAME TelemetryHelpersTest COMMAND test_telemetry_helpers)
 endif()
 
+set(_LLAMACPP_VULKAN_ENV_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_llamacpp_vulkan_env.cpp")
+if(EXISTS "${_LLAMACPP_VULKAN_ENV_TEST_SRC}")
+    add_executable(test_llamacpp_vulkan_env test/cpp/test_llamacpp_vulkan_env.cpp)
+    target_include_directories(test_llamacpp_vulkan_env PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/include
+    )
+    add_test(NAME LlamaCppVulkanEnvTest COMMAND test_llamacpp_vulkan_env)
+endif()
+
 set(_CONFIG_MIGRATION_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_config_migration.cpp")
 if(EXISTS "${_CONFIG_MIGRATION_TEST_SRC}")
     add_executable(test_config_migration test/cpp/test_config_migration.cpp)
