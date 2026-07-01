@@ -2041,6 +2041,15 @@ if(EXISTS "${_AUTO_TUNE_TEST_SRC}")
     add_test(NAME AutoTuneTest COMMAND test_auto_tune)
 endif()
 
+set(_LLAMACPP_MMAP_POLICY_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_llamacpp_mmap_policy.cpp")
+if(EXISTS "${_LLAMACPP_MMAP_POLICY_TEST_SRC}")
+    add_executable(test_llamacpp_mmap_policy test/cpp/test_llamacpp_mmap_policy.cpp)
+    target_include_directories(test_llamacpp_mmap_policy PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/include
+    )
+    add_test(NAME LlamaCppMmapPolicyTest COMMAND test_llamacpp_mmap_policy)
+endif()
+
 set(_TELEMETRY_HELPERS_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_telemetry_helpers.cpp")
 if(EXISTS "${_TELEMETRY_HELPERS_TEST_SRC}")
     add_executable(test_telemetry_helpers test/cpp/test_telemetry_helpers.cpp)

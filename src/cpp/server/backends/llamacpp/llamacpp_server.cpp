@@ -1,6 +1,7 @@
 #include "lemon/backends/llamacpp/llamacpp_server.h"
 #include "lemon/backends/llamacpp/llamacpp.h"
 #include "lemon/backends/llamacpp/llamacpp_gguf.h"
+#include "lemon/backends/llamacpp/llamacpp_mmap_policy.h"
 #include "lemon/backends/backend_registry.h"
 #include "lemon/backends/backend_ops.h"
 #include "lemon/backends/backend_utils.h"
@@ -120,7 +121,7 @@ static std::string resolve_llamacpp_backend(const std::string& backend) {
 }
 
 static bool is_llamacpp_rocm_backend(const std::string& backend) {
-    return backend == "rocm-stable" || backend == "rocm-nightly";
+    return llamacpp::is_rocm_backend(backend);
 }
 
 static bool is_llamacpp_cuda_backend(const std::string& backend) {
@@ -379,8 +380,7 @@ void LlamaCppServer::load(const std::string& model_name,
     // Disable llamacpp webui by default
     push_overridable_arg(args, llamacpp_args, "--no-webui");
 
-    // Disable mmap on iGPU
-    if (SystemInfo::get_has_igpu()) {
+    if (llamacpp::should_disable_mmap(llamacpp_backend, SystemInfo::get_has_igpu())) {
         push_overridable_arg(args, llamacpp_args, "--no-mmap");
     }
 
