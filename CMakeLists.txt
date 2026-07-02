@@ -2070,3 +2070,13 @@ if(EXISTS "${_ROCM_ROOT_TEST_SRC}")
     target_link_libraries(test_rocm_root_resolution PRIVATE lemonade-server-core)
     add_test(NAME RocmRootResolutionTest COMMAND test_rocm_root_resolution)
 endif()
+
+# GGUF path resolution from an HF cache directory (sharding, quant-variant
+# selection, refs-only skeleton caches). Regression coverage for handing
+# llama-server the models--* hub directory instead of a .gguf file.
+set(_HF_CACHE_GGUF_RES_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_hf_cache_gguf_resolution.cpp")
+if(EXISTS "${_HF_CACHE_GGUF_RES_TEST_SRC}")
+    add_executable(test_hf_cache_gguf_resolution test/cpp/test_hf_cache_gguf_resolution.cpp)
+    target_link_libraries(test_hf_cache_gguf_resolution PRIVATE lemonade-server-core)
+    add_test(NAME HfCacheGgufResolutionTest COMMAND test_hf_cache_gguf_resolution)
+endif()

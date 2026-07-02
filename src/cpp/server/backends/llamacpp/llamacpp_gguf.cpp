@@ -30,7 +30,7 @@ std::string to_lower(std::string s) {
 std::string resolve_gguf_path(const std::string& model_cache_path, const std::string& variant) {
     fs::path model_cache_path_fs = path_from_utf8(model_cache_path);
     if (!hf_cache::exists(model_cache_path_fs)) {
-        return model_cache_path;
+        return "";
     }
 
     // Collect the (sorted, mmproj-excluded) GGUF files under a search root.
@@ -198,8 +198,15 @@ std::string resolve_gguf_path(const std::string& model_cache_path, const std::st
         return all_cache_gguf_files;
     };
 
+    // A refs-only skeleton (e.g. an aborted hf download) leaves the cache dir in
+    // place with zero GGUF payload. Returning the directory here would make the
+    // model look downloaded and eventually hand llama-server a directory as -m
+    // ("gguf_init_from_reader: failed to read magic"), so report not-resolved.
     if (active_gguf_files.empty() && whole_cache_gguf_files().empty()) {
-        return model_cache_path;
+        LOG(WARNING, "ModelManager")
+            << "No GGUF files found under model cache directory " << model_cache_path
+            << " (variant '" << variant << "'); treating model as not downloaded" << std::endl;
+        return "";
     }
 
     std::string resolved_path = resolve_gguf_variant(active_gguf_files);

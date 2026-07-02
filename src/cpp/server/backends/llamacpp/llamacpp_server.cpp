@@ -301,6 +301,15 @@ void LlamaCppServer::load(const std::string& model_name,
     }
 
     if (!gguf_path.empty()) {
+        // llama-server rejects a directory as -m with an opaque
+        // "gguf_init_from_reader: failed to read magic"; refuse it here instead.
+        std::error_code dir_ec;
+        if (std::filesystem::is_directory(lemon::utils::path_from_utf8(gguf_path), dir_ec)) {
+            throw std::runtime_error(
+                "Resolved model path is a directory, not a GGUF file: " + gguf_path +
+                " (checkpoint: " + model_info.checkpoint() +
+                "). The model cache has no matching .gguf file; re-download the model.");
+        }
         LOG(DEBUG, "LlamaCpp") << "Using GGUF: " << gguf_path << std::endl;
     }
 
